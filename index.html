@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Agregar Empleados</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #d1d5db;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-text: #991b1b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111827;
+        --card-bg: #1f2937;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --border: #374151;
+        --success-bg: #064e3b;
+        --success-text: #d1fae5;
+        --error-bg: #4c1d1d;
+        --error-text: #fecaca;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+    p.subtitle {
+      color: var(--muted);
+      margin-top: 0;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    button {
+      margin-top: 24px;
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #resultado,
+    #resultadoConsulta {
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    #resultado.ok,
+    #resultadoConsulta.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    #resultado.error,
+    #resultadoConsulta.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+    table {
+      width: 100%;
+      margin-top: 32px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Dashboard de Empleados</h1>
+    <p class="subtitle">Agregar un nuevo empleado al sistema de vacaciones</p>
+
+    <form id="formEmpleado">
+      <label for="email">Correo electrónico</label>
+      <input type="email" id="email" required placeholder="empleado@empresa.com" />
+
+      <label for="vacation_days">Días de vacaciones</label>
+      <input type="number" id="vacation_days" required min="0" placeholder="7" />
+
+      <label for="sick_days">Días por enfermedad</label>
+      <input type="number" id="sick_days" required min="0" placeholder="5" />
+
+      <button type="submit" id="btnSubmit">Agregar empleado</button>
+    </form>
+
+    <div id="resultado"></div>
+
+    <hr style="margin: 32px 0; border: none; border-top: 1px solid var(--border);" />
+
+    <h1>Consultar días disponibles</h1>
+    <p class="subtitle">Busca un empleado por su correo electrónico</p>
+
+    <form id="formConsulta">
+      <label for="emailConsulta">Correo electrónico</label>
+      <input type="email" id="emailConsulta" required placeholder="empleado@empresa.com" />
+      <button type="submit" id="btnConsultar">Consultar</button>
+    </form>
+
+    <div id="resultadoConsulta"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("formEmpleado");
+    const resultado = document.getElementById("resultado");
+    const btn = document.getElementById("btnSubmit");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const vacation_days = Number(document.getElementById("vacation_days").value);
+      const sick_days = Number(document.getElementById("sick_days").value);
+
+      btn.disabled = true;
+      btn.textContent = "Agregando...";
+      resultado.className = "";
+      resultado.style.display = "none";
+
+      try {
+        const res = await fetch("/empleados", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, vacation_days, sick_days }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+          resultado.className = "ok";
+          resultado.style.display = "block";
+          resultado.textContent = `Empleado agregado: ${data.empleado.email} (vacaciones: ${data.empleado.vacation_days}, enfermedad: ${data.empleado.sick_days})`;
+          form.reset();
+        } else {
+          resultado.className = "error";
+          resultado.style.display = "block";
+          resultado.textContent = data.message || "Ocurrió un error al agregar el empleado";
+        }
+      } catch (err) {
+        resultado.className = "error";
+        resultado.style.display = "block";
+        resultado.textContent = "No se pudo conectar con la API. ¿Está corriendo el servidor?";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Agregar empleado";
+      }
+    });
+
+    const formConsulta = document.getElementById("formConsulta");
+    const resultadoConsulta = document.getElementById("resultadoConsulta");
+    const btnConsultar = document.getElementById("btnConsultar");
+
+    formConsulta.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("emailConsulta").value.trim().toLowerCase();
+
+      btnConsultar.disabled = true;
+      btnConsultar.textContent = "Consultando...";
+      resultadoConsulta.className = "";
+      resultadoConsulta.style.display = "none";
+
+      try {
+        const res = await fetch(`/dias/${encodeURIComponent(email)}`);
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+          resultadoConsulta.className = "ok";
+          resultadoConsulta.style.display = "block";
+          resultadoConsulta.innerHTML = `
+            <strong>${data.empleado.email}</strong><br/>
+            Días de vacaciones disponibles: ${data.empleado.vacation_days}<br/>
+            Días por enfermedad: ${data.empleado.sick_days}
+          `;
+        } else {
+          resultadoConsulta.className = "error";
+          resultadoConsulta.style.display = "block";
+          resultadoConsulta.textContent = data.message || "No se encontró el empleado";
+        }
+      } catch (err) {
+        resultadoConsulta.className = "error";
+        resultadoConsulta.style.display = "block";
+        resultadoConsulta.textContent = "No se pudo conectar con la API.";
+      } finally {
+        btnConsultar.disabled = false;
+        btnConsultar.textContent = "Consultar";
+      }
+    });
+  </script>
+</body>
+</html>
