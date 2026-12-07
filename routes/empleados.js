@@ -52,5 +52,23 @@ router.post("/", async (req, res) => {
     });
   }
 });
+// GET /empleados -> Devuelve todos los empleados y sus días disponibles
+router.get("/", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT id, email, vacation_days, sick_days FROM dias_libres ORDER BY id ASC"
+    );
 
+    res.json({
+      ok: true,
+      empleados: result.rows,
+    });
+  } catch (error) {
+    console.error("Error al obtener empleados:", error);
+    res.status(500).json({
+      ok: false,
+      message: "Error interno al consultar los empleados",
+    });
+  }
+});
 module.exports = router;
