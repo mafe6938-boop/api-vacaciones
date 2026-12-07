@@ -3,170 +3,712 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard - Agregar Empleados</title>
+  <title>Gestión de Vacaciones | Panel Administrativo</title>
   <style>
     :root {
-      --bg: #f4f6f8;
-      --card-bg: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-focus: #3b82f6;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --border: #d1d5db;
+      --primary-soft: rgba(37, 99, 235, 0.1);
       --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
       --success-text: #065f46;
       --error-bg: #fef2f2;
+      --error-border: #fecaca;
       --error-text: #991b1b;
+      --badge-vac-bg: #eff6ff;
+      --badge-vac-text: #1d4ed8;
+      --badge-sick-bg: #f0fdf4;
+      --badge-sick-text: #15803d;
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
     }
+
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #111827;
-        --card-bg: #1f2937;
-        --text: #f3f4f6;
-        --muted: #9ca3af;
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-subtle: #1e293b;
+        --text: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --border-focus: #60a5fa;
         --primary: #3b82f6;
-        --primary-hover: #60a5fa;
-        --border: #374151;
-        --success-bg: #064e3b;
-        --success-text: #d1fae5;
-        --error-bg: #4c1d1d;
+        --primary-hover: #2563eb;
+        --primary-soft: rgba(59, 130, 246, 0.16);
+        --success-bg: rgba(6, 78, 59, 0.45);
+        --success-border: #065f46;
+        --success-text: #a7f3d0;
+        --error-bg: rgba(127, 29, 29, 0.45);
+        --error-border: #991b1b;
         --error-text: #fecaca;
+        --badge-vac-bg: rgba(37, 99, 235, 0.2);
+        --badge-vac-text: #93c5fd;
+        --badge-sick-bg: rgba(21, 128, 61, 0.22);
+        --badge-sick-text: #86efac;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
       }
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra superior */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 24px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
       justify-content: center;
-      padding: 40px 20px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
     }
-    .card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 32px;
-      max-width: 480px;
-      width: 100%;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
     }
-    h1 {
-      font-size: 1.4rem;
-      margin-bottom: 4px;
-    }
-    p.subtitle {
+
+    .brand-subtitle {
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 0;
-      margin-bottom: 24px;
-      font-size: 0.9rem;
+      margin: 0;
     }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Contenedor principal */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Tarjetas */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    /* Formularios */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
+      color: var(--text-secondary);
       margin-bottom: 6px;
-      margin-top: 16px;
     }
+
     input {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: transparent;
+      border-radius: 9px;
+      background: var(--surface);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
+    input::placeholder {
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
     input:focus {
       outline: none;
-      border-color: var(--primary);
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
-    button {
-      margin-top: 24px;
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       width: 100%;
-      padding: 12px;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
+      padding: 11px 16px;
+      border-radius: 9px;
+      font-size: 0.92rem;
       font-weight: 600;
+      border: none;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    button:hover { background: var(--primary-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    #resultado,
-    #resultadoConsulta {
-      margin-top: 20px;
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      width: auto;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Alertas */
+    .alert {
+      margin-top: 16px;
       padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border-radius: 9px;
+      font-size: 0.86rem;
       display: none;
+      line-height: 1.45;
     }
-    #resultado.ok,
-    #resultadoConsulta.ok {
+
+    .alert.ok {
       display: block;
       background: var(--success-bg);
+      border: 1px solid var(--success-border);
       color: var(--success-text);
     }
-    #resultado.error,
-    #resultadoConsulta.error {
+
+    .alert.error {
       display: block;
       background: var(--error-bg);
+      border: 1px solid var(--error-border);
       color: var(--error-text);
     }
+
+    /* Controles de tabla */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      padding-left: 34px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      font-size: 0.86rem;
+      background: var(--surface-subtle);
+    }
+
+    .count-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Tabla profesional */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
     table {
       width: 100%;
-      margin-top: 32px;
       border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    th, td {
+      font-size: 0.88rem;
       text-align: left;
-      padding: 8px 6px;
+    }
+
+    thead {
+      background: var(--surface-subtle);
+    }
+
+    th {
+      padding: 11px 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
       border-bottom: 1px solid var(--border);
     }
-    th { color: var(--muted); font-weight: 600; }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-subtle);
+    }
+
+    .id-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .email-cell {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-vac {
+      background: var(--badge-vac-bg);
+      color: var(--badge-vac-text);
+    }
+
+    .badge-sick {
+      background: var(--badge-sick-bg);
+      color: var(--badge-sick-text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Dashboard de Empleados</h1>
-    <p class="subtitle">Agregar un nuevo empleado al sistema de vacaciones</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Control de Vacaciones y Permisos</h1>
+          <p class="brand-subtitle">Administración de saldos de días libres por empleado</p>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>API Conectada</span>
+      </div>
+    </div>
+  </header>
 
-    <form id="formEmpleado">
-      <label for="email">Correo electrónico</label>
-      <input type="email" id="email" required placeholder="empleado@empresa.com" />
+  <main class="container">
+    <div class="grid-layout">
+      <!-- Columna Izquierda: Formularios -->
+      <div class="stack">
+        <!-- Tarjeta Registrar Empleado -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="8.5" cy="7" r="4"></circle>
+                  <line x1="20" y1="8" x2="20" y2="14"></line>
+                  <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">Registrar Empleado</h2>
+                <p class="card-desc">Asigna saldos iniciales al sistema</p>
+              </div>
+            </div>
+          </div>
 
-      <label for="vacation_days">Días de vacaciones</label>
-      <input type="number" id="vacation_days" required min="0" placeholder="7" />
+          <form id="formEmpleado">
+            <div class="form-group">
+              <label for="email">Correo institucional</label>
+              <input type="email" id="email" required placeholder="nombre@empresa.com" />
+            </div>
 
-      <label for="sick_days">Días por enfermedad</label>
-      <input type="number" id="sick_days" required min="0" placeholder="5" />
+            <div class="form-row form-group">
+              <div>
+                <label for="vacation_days">Días de vacaciones</label>
+                <input type="number" id="vacation_days" required min="0" placeholder="12" />
+              </div>
+              <div>
+                <label for="sick_days">Días enfermedad</label>
+                <input type="number" id="sick_days" required min="0" placeholder="5" />
+              </div>
+            </div>
 
-      <button type="submit" id="btnSubmit">Agregar empleado</button>
-    </form>
+            <button type="submit" id="btnSubmit" class="btn btn-primary">
+              Agregar empleado
+            </button>
+          </form>
 
-    <div id="resultado"></div>
+          <div id="resultado" class="alert"></div>
+        </section>
 
-    <hr style="margin: 32px 0; border: none; border-top: 1px solid var(--border);" />
+        <!-- Tarjeta Consulta Individual -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <div>
+                <h2 class="card-title">Consulta Individual</h2>
+                <p class="card-desc">Verifica el saldo puntual de un colaborador</p>
+              </div>
+            </div>
+          </div>
 
-    <h1>Consultar días disponibles</h1>
-    <p class="subtitle">Busca un empleado por su correo electrónico</p>
+          <form id="formConsulta">
+            <div class="form-group">
+              <label for="emailConsulta">Correo electrónico</label>
+              <input type="email" id="emailConsulta" required placeholder="nombre@empresa.com" />
+            </div>
+            <button type="submit" id="btnConsultar" class="btn btn-primary">
+              Consultar saldo
+            </button>
+          </form>
 
-    <form id="formConsulta">
-      <label for="emailConsulta">Correo electrónico</label>
-      <input type="email" id="emailConsulta" required placeholder="empleado@empresa.com" />
-      <button type="submit" id="btnConsultar">Consultar</button>
-    </form>
+          <div id="resultadoConsulta" class="alert"></div>
+        </section>
+      </div>
 
-    <div id="resultadoConsulta"></div>
-  </div>
+      <!-- Columna Derecha: Directorio de Empleados -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div>
+              <h2 class="card-title">Directorio y Días Disponibles</h2>
+              <p class="card-desc">Saldos sincronizados en tiempo real con la base de datos</p>
+            </div>
+          </div>
+
+          <button type="button" id="btnActualizarLista" class="btn btn-outline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span id="txtActualizar">Actualizar</span>
+          </button>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="filtroCorreo" placeholder="Filtrar empleado por correo..." />
+          </div>
+          <span class="count-badge" id="contadorEmpleados">0 empleados</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 70px;">ID</th>
+                <th>Empleado</th>
+                <th>Vacaciones</th>
+                <th>Enfermedad</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyEmpleados">
+              <tr>
+                <td colspan="4" class="empty-state">Cargando registros...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
 
   <script>
     const form = document.getElementById("formEmpleado");
     const resultado = document.getElementById("resultado");
     const btn = document.getElementById("btnSubmit");
+    const tbodyEmpleados = document.getElementById("tbodyEmpleados");
+    const btnActualizarLista = document.getElementById("btnActualizarLista");
+    const txtActualizar = document.getElementById("txtActualizar");
+    const filtroCorreo = document.getElementById("filtroCorreo");
+    const contadorEmpleados = document.getElementById("contadorEmpleados");
+
+    let listaEmpleadosCache = [];
+
+    function renderTablaEmpleados(empleados) {
+      contadorEmpleados.textContent = `${empleados.length} ${empleados.length === 1 ? "empleado" : "empleados"}`;
+
+      if (!empleados || empleados.length === 0) {
+        tbodyEmpleados.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-state">
+              No se encontraron empleados para mostrar.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbodyEmpleados.innerHTML = empleados
+        .map(
+          (emp) => `
+            <tr>
+              <td class="id-cell">#${emp.id}</td>
+              <td class="email-cell">${emp.email}</td>
+              <td><span class="badge badge-vac">${emp.vacation_days} días</span></td>
+              <td><span class="badge badge-sick">${emp.sick_days} días</span></td>
+            </tr>
+          `
+        )
+        .join("");
+    }
+
+    async function cargarEmpleados() {
+      btnActualizarLista.disabled = true;
+      txtActualizar.textContent = "Actualizando...";
+
+      try {
+        const res = await fetch("/empleados");
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          tbodyEmpleados.innerHTML = `
+            <tr>
+              <td colspan="4" class="empty-state" style="color: var(--error-text);">
+                ${data.message || "No se pudo cargar la lista de empleados."}
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        listaEmpleadosCache = data.empleados || [];
+        aplicarFiltro();
+      } catch (err) {
+        tbodyEmpleados.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-state" style="color: var(--error-text);">
+              Error de conexión al consultar empleados.
+            </td>
+          </tr>
+        `;
+      } finally {
+        btnActualizarLista.disabled = false;
+        txtActualizar.textContent = "Actualizar";
+      }
+    }
+
+    function aplicarFiltro() {
+      const termino = filtroCorreo.value.trim().toLowerCase();
+      if (!termino) {
+        renderTablaEmpleados(listaEmpleadosCache);
+        return;
+      }
+      const filtrados = listaEmpleadosCache.filter((emp) =>
+        emp.email.toLowerCase().includes(termino)
+      );
+      renderTablaEmpleados(filtrados);
+    }
+
+    filtroCorreo.addEventListener("input", aplicarFiltro);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -177,7 +719,7 @@
 
       btn.disabled = true;
       btn.textContent = "Agregando...";
-      resultado.className = "";
+      resultado.className = "alert";
       resultado.style.display = "none";
 
       try {
@@ -190,17 +732,18 @@
         const data = await res.json();
 
         if (res.ok && data.ok) {
-          resultado.className = "ok";
+          resultado.className = "alert ok";
           resultado.style.display = "block";
-          resultado.textContent = `Empleado agregado: ${data.empleado.email} (vacaciones: ${data.empleado.vacation_days}, enfermedad: ${data.empleado.sick_days})`;
+          resultado.textContent = `Empleado agregado: ${data.empleado.email} (${data.empleado.vacation_days} días de vacaciones, ${data.empleado.sick_days} por enfermedad)`;
           form.reset();
+          cargarEmpleados();
         } else {
-          resultado.className = "error";
+          resultado.className = "alert error";
           resultado.style.display = "block";
           resultado.textContent = data.message || "Ocurrió un error al agregar el empleado";
         }
       } catch (err) {
-        resultado.className = "error";
+        resultado.className = "alert error";
         resultado.style.display = "block";
         resultado.textContent = "No se pudo conectar con la API. ¿Está corriendo el servidor?";
       } finally {
@@ -220,7 +763,7 @@
 
       btnConsultar.disabled = true;
       btnConsultar.textContent = "Consultando...";
-      resultadoConsulta.className = "";
+      resultadoConsulta.className = "alert";
       resultadoConsulta.style.display = "none";
 
       try {
@@ -228,27 +771,30 @@
         const data = await res.json();
 
         if (res.ok && data.ok) {
-          resultadoConsulta.className = "ok";
+          resultadoConsulta.className = "alert ok";
           resultadoConsulta.style.display = "block";
           resultadoConsulta.innerHTML = `
             <strong>${data.empleado.email}</strong><br/>
-            Días de vacaciones disponibles: ${data.empleado.vacation_days}<br/>
-            Días por enfermedad: ${data.empleado.sick_days}
+            Vacaciones disponibles: <strong>${data.empleado.vacation_days} días</strong><br/>
+            Días por enfermedad: <strong>${data.empleado.sick_days} días</strong>
           `;
         } else {
-          resultadoConsulta.className = "error";
+          resultadoConsulta.className = "alert error";
           resultadoConsulta.style.display = "block";
           resultadoConsulta.textContent = data.message || "No se encontró el empleado";
         }
       } catch (err) {
-        resultadoConsulta.className = "error";
+        resultadoConsulta.className = "alert error";
         resultadoConsulta.style.display = "block";
         resultadoConsulta.textContent = "No se pudo conectar con la API.";
       } finally {
         btnConsultar.disabled = false;
-        btnConsultar.textContent = "Consultar";
+        btnConsultar.textContent = "Consultar saldo";
       }
     });
+
+    btnActualizarLista.addEventListener("click", cargarEmpleados);
+    document.addEventListener("DOMContentLoaded", cargarEmpleados);
   </script>
 </body>
 </html>
